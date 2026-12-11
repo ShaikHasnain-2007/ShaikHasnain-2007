@@ -9,7 +9,7 @@ These are files in your own repo, so they render as long as GitHub renders.
     python scripts/cards.py --user ShaikHasnain-2007 --out assets
 
 Writes:
-  - <out>/whoami-card-{dark,light}.svg
+  - <out>/whoami-card.svg (dark) and <out>/whoami-card-light.svg
   - <out>/card-stats-{dark,light}.svg
   - <out>/card-<repo>-{dark,light}.svg for each repo in assets/projects.json
 
@@ -49,12 +49,10 @@ THEMES = {
         "accent_border": "#452B06",
         "pill_bg": "#181A1F",
         "pill_border": "#22262C",
-        "sheen": "#FFFFFF",
-        "sheen_opacity": "0.07",
     },
     "light": {
         "canvas_bg": "#FFFFFF",
-        "card_bg": "#F6F8FA",
+        "card_bg": "#FFFFFF",
         "border": "#D0D7DE",
         "title": "#1F2328",
         "text": "#374151",
@@ -64,10 +62,8 @@ THEMES = {
         "accent_bright": "#B45309",
         "accent_bg": "#FEF3C7",
         "accent_border": "#F59E0B",
-        "pill_bg": "#FFFFFF",
+        "pill_bg": "#F6F8FA",
         "pill_border": "#D0D7DE",
-        "sheen": "#D97706",
-        "sheen_opacity": "0.08",
     },
 }
 
@@ -218,21 +214,11 @@ def wrap(text: str, size: float, max_w: float, max_lines: int) -> list[str]:
     return lines
 
 
-def frame(
-    w: int,
-    h: int,
-    bg: str,
-    border: str,
-    body: str,
-    label: str,
-    rx: int = 12,
-    extra_head: str = "",
-) -> str:
+def frame(w: int, h: int, bg: str, border: str, body: str, label: str, rx: int = 12) -> str:
     return (
         f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w} {h}" '
         f'width="{w}" height="{h}" role="img" aria-label="{esc(label)}" '
         f'font-family="{FONT}">'
-        f"{extra_head}"
         f'<rect x="0.5" y="0.5" width="{w - 1}" height="{h - 1}" rx="{rx}" '
         f'fill="{bg}" stroke="{border}"/>'
         f"{body}</svg>"
@@ -257,44 +243,28 @@ def render_whoami(theme: str) -> str:
         ("hoops", 'Former District-Level Basketball Player — "You need to run before you can walk"', False),
     ]
 
-    css = (
-        "<style>"
-        "@keyframes blink{0%,49%{opacity:1}50%,100%{opacity:0}}"
-        "@keyframes pulse{0%,100%{opacity:.8;transform:scale(1)}50%{opacity:.15;transform:scale(2.1)}}"
-        "@keyframes dotglow{0%,100%{opacity:1}50%{opacity:.65}}"
-        ".cur{animation:blink 1s steps(2,start) infinite}"
-        ".p-ring{transform-box:fill-box;transform-origin:center;animation:pulse 2.4s ease-in-out infinite}"
-        ".p-dot{animation:dotglow 2.4s ease-in-out infinite}"
-        "</style>"
-    )
-
-    prompt_str = "~$ cat about.txt"
-    cursor_x = pad + text_width(prompt_str, 13.5, mono=True) + 6
-
     out = [
         # Window chrome bar
-        '<circle cx="22" cy="19" r="5" fill="#FF5F56" opacity="0.85"/>',
-        '<circle cx="40" cy="19" r="5" fill="#FFBD2E" opacity="0.85"/>',
-        '<circle cx="58" cy="19" r="5" fill="#27C93F" opacity="0.85"/>',
+        f'<circle cx="22" cy="19" r="5" fill="#FF5F56" opacity="0.85"/>',
+        f'<circle cx="40" cy="19" r="5" fill="#FFBD2E" opacity="0.85"/>',
+        f'<circle cx="58" cy="19" r="5" fill="#27C93F" opacity="0.85"/>',
         f'<text x="{W / 2:.0f}" y="23" text-anchor="middle" font-family="{MONO}" '
         f'font-size="11.5" fill="{c["muted"]}">shaikhasnain@srm-ap: ~/whoami</text>',
         f'<line x1="0.5" y1="38" x2="{W - 0.5}" y2="38" stroke="{c["border"]}"/>',
-        # Prompt line + blinking amber block cursor
+        # Prompt line
         f'<text x="{pad}" y="68" font-family="{MONO}" font-size="13.5" font-weight="700" '
         f'fill="{c["accent"]}">~$ <tspan fill="{c["title"]}" font-weight="600">cat about.txt</tspan></text>',
-        f'<rect class="cur" x="{cursor_x:.1f}" y="56.5" width="8" height="13.5" rx="1.5" fill="{c["accent"]}"/>',
     ]
 
-    # Top-right status pill with breathing/pulsing amber dot
+    # Top-right status pill
     badge_txt = "SRM-AP · AI/ML"
-    bw = text_width(badge_txt, 10.5, mono=True) + 24
+    bw = text_width(badge_txt, 10.5, mono=True) + 22
     bx = W - pad - bw
     out.append(
         f'<rect x="{bx:.1f}" y="52" width="{bw:.1f}" height="22" rx="6" '
         f'fill="{c["accent_bg"]}" stroke="{c["accent_border"]}"/>'
-        f'<circle class="p-ring" cx="{bx + 11:.1f}" cy="63" r="3" fill="{c["accent"]}"/>'
-        f'<circle class="p-dot" cx="{bx + 11:.1f}" cy="63" r="3" fill="{c["accent_bright"]}"/>'
-        f'<text x="{bx + 20:.1f}" y="66.5" font-family="{MONO}" font-size="10.5" '
+        f'<circle cx="{bx + 10:.1f}" cy="63" r="3" fill="{c["accent"]}"/>'
+        f'<text x="{bx + 18:.1f}" y="66.5" font-family="{MONO}" font-size="10.5" '
         f'font-weight="600" fill="{c["accent_bright"]}">{badge_txt}</text>'
     )
 
@@ -320,15 +290,7 @@ def render_whoami(theme: str) -> str:
         )
         y += 28
 
-    return frame(
-        W,
-        H,
-        c["card_bg"],
-        c["border"],
-        "".join(out),
-        "Shaik Hasnain whoami terminal",
-        extra_head=css,
-    )
+    return frame(W, H, c["card_bg"], c["border"], "".join(out), "Shaik Hasnain whoami terminal")
 
 
 def render_stats(user: str, stats: list[tuple[str, str]], theme: str) -> str:
@@ -371,32 +333,9 @@ def render_repo(repo: dict, theme: str) -> str:
     c = THEMES[theme]
     W, H = 430, 168
     pad = 20
-    idx = repo.get("index", "01")
-    try:
-        delay = (int(idx) - 1) * 1.4
-    except ValueError:
-        delay = 0.0
-
-    # Pure-CSS diagonal glass sheen + hairline amber border shimmer
-    extra_head = (
-        f"<style>"
-        f"@keyframes sheen{{0%,68%{{transform:translateX(-180px) skewX(-20deg);opacity:0}}"
-        f"78%{{opacity:1}}100%{{transform:translateX(560px) skewX(-20deg);opacity:0}}}}"
-        f"@keyframes bglw{{0%,68%,100%{{opacity:0}}82%{{opacity:.55}}}}"
-        f".sheen-{idx}{{animation:sheen 7.2s ease-in-out {delay:.1f}s infinite}}"
-        f".bglw-{idx}{{animation:bglw 7.2s ease-in-out {delay:.1f}s infinite}}"
-        f"</style>"
-        f"<defs>"
-        f'<clipPath id="clip-{idx}"><rect x="0.5" y="0.5" width="{W - 1}" height="{H - 1}" rx="12"/></clipPath>'
-        f'<linearGradient id="sg-{idx}" x1="0" y1="0" x2="1" y2="0">'
-        f'<stop offset="0%" stop-color="{c["sheen"]}" stop-opacity="0"/>'
-        f'<stop offset="50%" stop-color="{c["sheen"]}" stop-opacity="{c["sheen_opacity"]}"/>'
-        f'<stop offset="100%" stop-color="{c["sheen"]}" stop-opacity="0"/>'
-        f"</linearGradient>"
-        f"</defs>"
-    )
-
     out = []
+
+    idx = repo.get("index", "01")
     idx_w = 28
     # Amber index pill
     out.append(
@@ -435,7 +374,7 @@ def render_repo(repo: dict, theme: str) -> str:
         out.append(icon(path, rx_cursor, pad + 4, 12, c["muted"]))
         rx_cursor -= 10
 
-    # Impact description
+    # Impact description (up to 2 crisp lines)
     desc = repo.get("description") or "No description yet."
     for i, line in enumerate(wrap(desc, 12.0, W - 2 * pad, 3)):
         out.append(
@@ -459,24 +398,7 @@ def render_repo(repo: dict, theme: str) -> str:
         )
         px += pw + 6
 
-    # Diagonal glass sheen & hairline amber border shimmer overlay
-    out.append(
-        f'<g clip-path="url(#clip-{idx})">'
-        f'<rect class="sheen-{idx}" x="0" y="-20" width="110" height="{H + 40}" fill="url(#sg-{idx})"/>'
-        f"</g>"
-        f'<rect class="bglw-{idx}" x="0.5" y="0.5" width="{W - 1}" height="{H - 1}" rx="12" '
-        f'fill="none" stroke="{c["accent"]}" stroke-width="1"/>'
-    )
-
-    return frame(
-        W,
-        H,
-        c["card_bg"],
-        c["border"],
-        "".join(out),
-        f'{repo["name"]} project card',
-        extra_head=extra_head,
-    )
+    return frame(W, H, c["card_bg"], c["border"], "".join(out), f'{repo["name"]} project card')
 
 
 # --------------------------------------------------------------------------- #
@@ -500,12 +422,10 @@ def main(argv=None):
     token = os.environ.get("GITHUB_TOKEN") or os.environ.get("GH_TOKEN")
     args.out.mkdir(parents=True, exist_ok=True)
 
-    # 1. Whoami terminal card (dark & light)
-    for theme in ("dark", "light"):
-        (args.out / f"whoami-card-{theme}.svg").write_text(
-            render_whoami(theme), encoding="utf-8"
-        )
-    print("wrote whoami-card-dark.svg & whoami-card-light.svg")
+    # 1. Whoami terminal card
+    (args.out / "whoami-card.svg").write_text(render_whoami("dark"), encoding="utf-8")
+    (args.out / "whoami-card-light.svg").write_text(render_whoami("light"), encoding="utf-8")
+    print("wrote whoami-card.svg & whoami-card-light.svg")
 
     # 2. GitHub user & repos
     user = rest(f"/users/{args.user}", token)
