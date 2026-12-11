@@ -1,0 +1,14 @@
+{
+  "board": ["", "", "", "", "", "", "", "", ""],
+  "turn": "X",
+  "status": "playing",
+  "winner": null,
+  "win_line": null,
+  "moves": 0,
+  "last_move": "Ready for first move",
+  "stats": {
+    "player_wins": 0,
+    "ai_wins": 0,
+    "draws": 0
+  }
+}

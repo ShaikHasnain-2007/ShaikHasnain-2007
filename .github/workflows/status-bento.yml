@@ -1,0 +1,41 @@
+name: Status Bento
+
+on:
+  schedule:
+    - cron: "0 */6 * * *"
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "scripts/generate_status_bento.py"
+      - ".github/workflows/status-bento.yml"
+
+permissions:
+  contents: write
+
+jobs:
+  status-bento:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Generate live status bento SVGs
+        env:
+          GITHUB_TOKEN: ${{ secrets.METRICS_TOKEN || secrets.GITHUB_TOKEN }}
+        run: |
+          python scripts/generate_status_bento.py \
+            --user "${{ github.repository_owner }}" \
+            --out assets
+
+      - name: Commit if changed
+        run: |
+          git config user.name  "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add assets/status-bento-*.svg
+          git diff --staged --quiet || git commit -m "chore: refresh live status bento"
+          git pull --rebase
+          git push
