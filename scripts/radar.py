@@ -33,26 +33,30 @@ from pathlib import Path
 
 THEMES = {
     "dark": {
-        "grid": "#30363d",
-        "spoke": "#21262d",
-        "label": "#c9d1d9",
-        "value": "#8b949e",
-        "title": "#e6edf3",
-        "fill": "#39d353",
-        "stroke": "#3fb950",
-        "vertex": "#7ee787",
-        "bg": "none",
+        "bg": "#0D1117",
+        "border": "#22262C",
+        "grid": "#22262C",
+        "spoke": "#22262C",
+        "label": "#F3F4F6",
+        "value": "#8B949E",
+        "title": "#F3F4F6",
+        "accent": "#F59E0B",
+        "fill": "#F59E0B",
+        "stroke": "#FBBF24",
+        "vertex": "#FDE68A",
     },
     "light": {
-        "grid": "#d0d7de",
-        "spoke": "#e6eaef",
-        "label": "#1f2328",
-        "value": "#57606a",
-        "title": "#1f2328",
-        "fill": "#2da44e",
-        "stroke": "#1a7f37",
-        "vertex": "#116329",
-        "bg": "none",
+        "bg": "#FFFFFF",
+        "border": "#D0D7DE",
+        "grid": "#E5E7EB",
+        "spoke": "#E5E7EB",
+        "label": "#1F2328",
+        "value": "#57606A",
+        "title": "#1F2328",
+        "accent": "#D97706",
+        "fill": "#F59E0B",
+        "stroke": "#D97706",
+        "vertex": "#B45309",
     },
 }
 
@@ -78,8 +82,9 @@ def _api(url, token):
         return json.loads(r.read().decode())
 
 
-def from_github(user: str, token: str | None, limit: int, exclude: set[str],
-                curve: float):
+def from_github(
+    user: str, token: str | None, limit: int, exclude: set[str], curve: float
+):
     """Sum language bytes across the user's non-fork public repos."""
     totals: dict[str, int] = {}
     page = 1
@@ -111,9 +116,6 @@ def from_github(user: str, token: str | None, limit: int, exclude: set[str],
 
     top = sorted(totals.items(), key=lambda kv: -kv[1])[:limit]
     peak = top[0][1]
-    # Raw byte ratios are brutally lopsided — one dominant language leaves every
-    # other axis pinned near the centre and the shape reads as a spike. `curve`
-    # compresses that: 1.0 is linear, 0.5 (default) is sqrt, lower spreads more.
     axes = [(n, round(100 * (c / peak) ** curve, 1)) for n, c in top]
     return f"{user} · language mix", axes
 
@@ -130,31 +132,36 @@ LBL, VAL, TTL = 13, 11, 15  # font sizes: axis label, axis value, title
 def ring(radius, n, start=-math.pi / 2):
     """Vertices of a regular n-gon centred on (0, 0), first one straight up."""
     return [
-        (radius * math.cos(start + i * 2 * math.pi / n),
-         radius * math.sin(start + i * 2 * math.pi / n))
+        (
+            radius * math.cos(start + i * 2 * math.pi / n),
+            radius * math.sin(start + i * 2 * math.pi / n),
+        )
         for i in range(n)
     ]
 
 
 def text_width(s, font_size):
-    """Rough advance width for a humanist sans. Deliberately generous —
-    it only feeds the bounding box, so over-estimating just adds padding."""
+    """Rough advance width for a humanist sans."""
     return len(s) * font_size * 0.62
 
 
-def render(title, axes, theme: str, size: int, rings: int, show_values: bool,
-           animate: bool) -> str:
+def render(
+    title,
+    axes,
+    theme: str,
+    size: int,
+    rings: int,
+    show_values: bool,
+    animate: bool,
+) -> str:
     c = THEMES[theme]
     n = len(axes)
     r = size / 2 - 8
-    gap = 20  # how far the labels sit beyond the outer ring
+    gap = 20
 
     vals = [max(0.0, min(100.0, v)) for _, v in axes]
     outer = ring(r, n)
 
-    # Lay the labels out first, in centre-relative coordinates, so the viewBox
-    # can be sized around whatever they actually occupy. A fixed viewBox clips
-    # long labels on the left/right spokes.
     labels = []
     for i, (label, _) in enumerate(axes):
         ang = -math.pi / 2 + i * 2 * math.pi / n
@@ -166,8 +173,10 @@ def render(title, axes, theme: str, size: int, rings: int, show_values: bool,
 
     minx, maxx, miny, maxy = -r, r, -r, r
     for lx, ly, anchor, label, v in labels:
-        w = max(text_width(label, LBL),
-                text_width(f"{v:g}", VAL) if show_values else 0.0)
+        w = max(
+            text_width(label, LBL),
+            text_width(f"{v:g}", VAL) if show_values else 0.0,
+        )
         if anchor == "start":
             x0, x1 = lx, lx + w
         elif anchor == "end":
@@ -179,16 +188,14 @@ def render(title, axes, theme: str, size: int, rings: int, show_values: bool,
         minx, maxx = min(minx, x0), max(maxx, x1)
         miny, maxy = min(miny, y0), max(maxy, y1)
 
-    pad = 10
-    title_h = TTL + 14 if title else 0
+    pad = 22
+    title_h = TTL + 28 if title else 0
     W = round((maxx - minx) + 2 * pad)
     H = round((maxy - miny) + 2 * pad + title_h)
     ox, oy = -minx + pad, -miny + pad + title_h
 
-    # A long title ("<user> · language mix") can be wider than the chart itself.
-    # Widen the canvas and re-centre the chart inside it rather than clipping.
     if title:
-        need = round(text_width(title, TTL) + 2 * pad)
+        need = round(text_width(title, TTL) + 2 * pad + 20)
         if need > W:
             ox += (need - W) / 2
             W = need
@@ -197,23 +204,26 @@ def render(title, axes, theme: str, size: int, rings: int, show_values: bool,
         f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" '
         f'width="{W}" height="{H}" role="img" '
         f'aria-label="{esc(title) or "radar chart"}" font-family="{FONT}">'
+        f'<rect x="0.5" y="0.5" width="{W - 1}" height="{H - 1}" rx="12" '
+        f'fill="{c["bg"]}" stroke="{c["border"]}"/>'
     ]
-    if c["bg"] != "none":
-        parts.append(f'<rect width="100%" height="100%" fill="{c["bg"]}"/>')
     if title:
         parts.append(
-            f'<text x="{W / 2:.1f}" y="{pad + TTL:.0f}" text-anchor="middle" '
+            f'<circle cx="{pad + 5}" cy="{pad + 9}" r="4.5" fill="{c["accent"]}"/>'
+            f'<text x="{pad + 18}" y="{pad + 14}" '
             f'font-size="{TTL}" font-weight="700" fill="{c["title"]}">'
             f'{esc(title)}</text>'
+            f'<line x1="{pad}" y1="{pad + 26}" x2="{W - pad}" y2="{pad + 26}" '
+            f'stroke="{c["border"]}"/>'
         )
     parts.append(f'<g transform="translate({ox:.1f},{oy:.1f})">')
 
-    # concentric rings, faintest in the middle
+    # concentric rings
     for k in range(rings, 0, -1):
         d = " ".join(f"{x:.1f},{y:.1f}" for x, y in ring(r * k / rings, n))
         parts.append(
             f'<polygon points="{d}" fill="none" stroke="{c["grid"]}" '
-            f'stroke-width="1" opacity="{0.35 + 0.5 * k / rings:.2f}"/>'
+            f'stroke-width="1" opacity="{0.45 + 0.45 * k / rings:.2f}"/>'
         )
 
     # spokes
@@ -223,8 +233,7 @@ def render(title, axes, theme: str, size: int, rings: int, show_values: bool,
             f'stroke="{c["spoke"]}" stroke-width="1"/>'
         )
 
-    # the data shape. SMIL rather than CSS: animateTransform scales about the
-    # group's own origin, which is already the centre of the chart here.
+    # data shape
     shape = [(px * v / 100, py * v / 100) for (px, py), v in zip(outer, vals)]
     d = " ".join(f"{x:.1f},{y:.1f}" for x, y in shape)
     parts.append("<g>")
@@ -235,7 +244,7 @@ def render(title, axes, theme: str, size: int, rings: int, show_values: bool,
             'keySplines="0.22 1 0.36 1" fill="freeze"/>'
         )
     parts.append(
-        f'<polygon points="{d}" fill="{c["fill"]}" fill-opacity="0.22" '
+        f'<polygon points="{d}" fill="{c["fill"]}" fill-opacity="0.20" '
         f'stroke="{c["stroke"]}" stroke-width="2.5" stroke-linejoin="round"/>'
     )
     for x, y in shape:
@@ -263,34 +272,54 @@ def render(title, axes, theme: str, size: int, rings: int, show_values: bool,
 
 
 def esc(s: str) -> str:
-    return (s.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;"))
+    return s.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
 
 
 # --------------------------------------------------------------------------- #
 
 
 def main(argv=None):
-    p = argparse.ArgumentParser(description=__doc__,
-                                formatter_class=argparse.RawDescriptionHelpFormatter)
+    p = argparse.ArgumentParser(
+        description=__doc__,
+        formatter_class=argparse.RawDescriptionHelpFormatter,
+    )
     src = p.add_mutually_exclusive_group()
     src.add_argument("--data", type=Path, default=Path("assets/skills.json"))
-    src.add_argument("--github", metavar="USER",
-                     help="build the radar from GitHub language stats instead")
-    p.add_argument("-o", "--out", type=Path, default=Path("assets/radar"),
-                   help="output path WITHOUT extension")
+    src.add_argument(
+        "--github",
+        metavar="USER",
+        help="build the radar from GitHub language stats instead",
+    )
+    p.add_argument(
+        "-o",
+        "--out",
+        type=Path,
+        default=Path("assets/radar"),
+        help="output path WITHOUT extension",
+    )
     p.add_argument("--title", help="override the chart title ('' for none)")
-    p.add_argument("--size", type=int, default=440)
+    p.add_argument("--size", type=int, default=380)
     p.add_argument("--rings", type=int, default=4)
-    p.add_argument("--limit", type=int, default=7,
-                   help="max axes when using --github")
-    p.add_argument("--exclude", default="html,css,shell,makefile,dockerfile,batchfile",
-                   help="comma-separated languages to skip in --github mode")
-    p.add_argument("--curve", type=float, default=0.5,
-                   help="--github axis scaling: 1.0 linear, 0.5 sqrt (default), "
-                        "0.3 flattens a one-language-dominant profile")
+    p.add_argument("--limit", type=int, default=7, help="max axes when using --github")
+    p.add_argument(
+        "--exclude",
+        default="html,css,shell,makefile,dockerfile,batchfile",
+        help="comma-separated languages to skip in --github mode",
+    )
+    p.add_argument(
+        "--curve",
+        type=float,
+        default=0.5,
+        help="--github axis scaling: 1.0 linear, 0.5 sqrt (default), "
+        "0.3 flattens a one-language-dominant profile",
+    )
     p.add_argument("--values", action="store_true", help="print the number per axis")
-    p.add_argument("--no-animate", dest="animate", action="store_false",
-                   help="disable the grow-in animation")
+    p.add_argument(
+        "--no-animate",
+        dest="animate",
+        action="store_false",
+        help="disable the grow-in animation",
+    )
     args = p.parse_args(argv)
 
     if args.github:
@@ -309,8 +338,9 @@ def main(argv=None):
 
     args.out.parent.mkdir(parents=True, exist_ok=True)
     for theme in ("dark", "light"):
-        svg = render(title, axes, theme, args.size, args.rings, args.values,
-                     args.animate)
+        svg = render(
+            title, axes, theme, args.size, args.rings, args.values, args.animate
+        )
         dest = args.out.with_name(f"{args.out.name}-{theme}.svg")
         dest.write_text(svg, encoding="utf-8")
         print(f"wrote {dest}  ({len(axes)} axes)")

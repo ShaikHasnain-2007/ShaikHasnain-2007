@@ -2,20 +2,32 @@
   "_comment": "Featured repos in README order. Star/fork/language are fetched live on every workflow run.",
   "projects": [
     {
+      "index": "01",
       "repo": "Portfolio",
-      "description": "An immersive, high-performance creative portfolio showcase featuring fluid scroll animations, interactive canvas rendering, and a custom AI Chat Widget."
+      "live": "https://shaikhasnain0709.web.app/",
+      "description": "Creative developer portfolio with fluid scroll choreography, interactive canvas rendering, and a custom AI chat widget.",
+      "stack": ["React 19", "Vite", "Tailwind", "GSAP", "Firebase"]
     },
     {
+      "index": "02",
       "repo": "CampusX",
-      "description": "A 3-AI Consensus Engine built for HackSRM Vibecraft that debates and resolves engineering questions using Gemini, Llama, and Mistral."
+      "live": "https://github.com/ShaikHasnain-2007/CampusX",
+      "description": "3-AI consensus engine built for HackSRM Vibecraft that debates engineering queries across Gemini, Llama, and Mistral.",
+      "stack": ["Next.js", "Python", "FastAPI", "Tailwind", "Vercel"]
     },
     {
+      "index": "03",
       "repo": "Neo-Booth",
-      "description": "An in-browser AI selfie background eraser with retro virtual backgrounds and animated GIF boomerang live photo strip capture."
+      "live": "https://neo-booth.vercel.app/",
+      "description": "In-browser AI selfie background eraser with retro virtual backdrops and animated GIF boomerang photo strips.",
+      "stack": ["React", "TypeScript", "Vite", "Canvas AI"]
     },
     {
+      "index": "04",
       "repo": "Trueview",
-      "description": "A state-of-the-art cybersecurity and decentralized news verification portal featuring a live 3D global intelligence map."
+      "live": "https://trueview-delta.vercel.app/",
+      "description": "Decentralized news verification & cybersecurity portal featuring a live 3D global intelligence globe.",
+      "stack": ["Three.js", "JavaScript", "Node.js", "Express"]
     }
   ]
 }

@@ -20,9 +20,9 @@ jobs:
         with:
           github_user_name: ${{ github.repository_owner }}
           outputs: |
-            dist/snake.svg
-            dist/snake-dark.svg?palette=github-dark
-            dist/snake.gif?color_snake=#39d353&color_dots=#161b22,#0e4429,#006d32,#26a641,#39d353
+            dist/snake.svg?color_snake=#D97706&color_dots=#EBEDF0,#FEF3C7,#FDE68A,#F59E0B,#B45309
+            dist/snake-dark.svg?color_snake=#F59E0B&color_dots=#161B22,#451A03,#78350F,#B45309,#F59E0B
+            dist/snake.gif?color_snake=#F59E0B&color_dots=#161B22,#451A03,#78350F,#B45309,#F59E0B
 
       # The SVGs are pushed to an orphan `output` branch so they never clutter
       # main. The README points at raw.githubusercontent.com/.../output/...
